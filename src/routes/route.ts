@@ -18,4 +18,4 @@ const routeHandler = (req: IncomingMessage, res: ServerResponse) => {
     }
 }
 
-export default routeHandler
+export default routeHandler 

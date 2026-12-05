@@ -1,7 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "http";
-import { productService } from "../service/product.service";
+import { createProduct, productService } from "../service/product.service";
 import { sendResponse } from "../utils/sendResponse";
 import type { IProduct } from "../types/product";
+import { bodyParser } from "../utils/parsebody";
 
 const productController = async (req: IncomingMessage, res: ServerResponse) => {
   const url = req.url;
@@ -27,7 +28,7 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     try {
       const products = productService();
       const product = products.find((p: IProduct) => p.id === id);
-      console.log(product);
+      // console.log(product);
       if (!product) {
         return sendResponse(res, false, 404, "Product not found");
       }
@@ -36,7 +37,47 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
       sendResponse(res, false, 500, "Internal server error");
     }
   } else if (method === "POST" && url === "/products") {
-    console.log("Hi");
+    const body = await bodyParser(req);
+
+    const newProduct = {
+      id: Date.now(),
+      ...body,
+    };
+
+    const products = productService();
+    products.push(newProduct);
+
+    createProduct(products);
+    sendResponse(
+      res,
+      true,
+      201,
+      `${newProduct?.name || "New Item"} added successfully`,
+    );
+  } else if (method === "PUT" && id !== null) {
+    const products = productService();
+    const body = await bodyParser(req);
+
+    const index = products.findIndex((p: IProduct) => p.id === id);
+
+    if (index < 0) {
+      return sendResponse(res, false, 404, "Product not found");
+    }
+
+    products[index] = { id: products[index].id, ...body };
+
+    createProduct(products);
+    sendResponse(
+      res,
+      true,
+      200,
+      `${products[index].name} updated successfully`,
+    );
+  } else if (method === "DELETE" && id !== null) {
+    const products = productService();
+    const filtered = products.filter((p: IProduct) => p.id !== id);
+    createProduct(filtered);
+    sendResponse(res, true, 200, "Product deleted successfully");
   }
 };
 
