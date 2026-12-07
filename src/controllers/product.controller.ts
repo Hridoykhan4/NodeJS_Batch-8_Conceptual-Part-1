@@ -32,7 +32,7 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
       if (!product) {
         return sendResponse(res, false, 404, "Product not found");
       }
-      sendResponse(res, true, 200, `Product retrieved `, products);
+      sendResponse(res, true, 200, `Product retrieved `, product);
     } catch (err) {
       sendResponse(res, false, 500, "Internal server error");
     }

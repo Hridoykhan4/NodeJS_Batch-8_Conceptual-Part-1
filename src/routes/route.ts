@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "http";
 import { sendResponse } from "../utils/sendResponse";
 import productController from "../controllers/product.controller";
+import bookController from "../controllers/books.controller";
 
 const routeHandler = (req: IncomingMessage, res: ServerResponse) => {
     const url = req.url;
@@ -13,9 +14,12 @@ const routeHandler = (req: IncomingMessage, res: ServerResponse) => {
     else if(url?.startsWith('/products')){
             productController(req, res)
     }
-    else {
-        sendResponse(res, true, 404, "This route is not defined")
-    }
+    else if (url?.startsWith("/books")) {
+            bookController(req, res)
+      } else {
+        sendResponse(res, true, 404, "This route is not defined");
+      }
 }
+
 
 export default routeHandler 
